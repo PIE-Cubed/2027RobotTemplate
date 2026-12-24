@@ -161,8 +161,8 @@ public class SwerveModule {
          * just drive in reverse and not rotate.  The optimized state will figure this
          * out for you.
          */
-        if (optimize) {
-            swerveModuleState.optimize(
+        if (optimize == true) {
+            swerveModuleState = swerveModuleState.optimize(
                 new Rotation2d(
                     MathUtil.angleModulus(
                         UnitConversions.degreesToRadians(absoluteEncoder.getPosition())
