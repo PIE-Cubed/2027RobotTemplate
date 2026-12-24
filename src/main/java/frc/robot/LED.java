@@ -10,17 +10,9 @@ import org.wpilib.units.measure.Frequency;
 import org.wpilib.hardware.led.AddressableLED;
 import org.wpilib.hardware.led.AddressableLEDBuffer;
 import org.wpilib.hardware.led.AddressableLEDBufferView;
-import org.wpilib.driverstation.MatchState;
-import org.wpilib.driverstation.RobotState;
-import org.wpilib.driverstation.Alliance;
-import org.wpilib.driverstation.MatchType;
-import org.wpilib.driverstation.DriverStationErrors;
-import org.wpilib.driverstation.DriverStation;
 import org.wpilib.hardware.led.LEDPattern;
-import org.wpilib.system.RobotController;
 import org.wpilib.hardware.led.LEDPattern.GradientType;
 import org.wpilib.util.Color;
-import frc.robot.util.AllianceUtil;
 
 public class LED {
     // you forgot to add the specifiers here
@@ -47,7 +39,8 @@ public class LED {
     private final LEDPattern patriotic = LEDPattern.steps(Map.of(0, Color.RED, 0.33, Color.WHITE, 0.67, Color.BLUE));
     private final LEDPattern scrollingPatriotic = patriotic.scrollAtRelativeVelocity(Percent.per(Second).of(20.0)).atBrightness(Percent.of(200));
 
-    private final LEDPattern blinkRSL = solidOrange.synchronizedBlink(RobotController::getRSLState);
+    // RobotController.getRSLState was removed in the update TODO figure out a new way to do RSL blink
+    // private final LEDPattern blinkRSL = solidOrange.synchronizedBlink(RobotController::getRSLState);
 
     private final LEDPattern halloween = LEDPattern.steps(Map.of(0, Color.PURPLE, 0.30, new Color(248, 27,0), .70, Color.PURPLE));
     private final LEDPattern scrollingHalloween = halloween.scrollAtRelativeVelocity(Percent.per(Second).of(20.0)).atBrightness(Percent.of(150));
@@ -66,9 +59,9 @@ public class LED {
     // Taco belly
     public LED() {
         LED.setLength(LEDBuffer.getLength());
-        LEDPattern.kOff.applyTo(LEDBuffer);
+        LEDPattern.OFF.applyTo(LEDBuffer);
         LED.setData(LEDBuffer);
-        LED.start();
+        // LED.start();
     }
 
     public void periodic() {
@@ -94,7 +87,7 @@ public class LED {
         scrollingPatriotic.applyTo(LEDBuffer);
     }
 
-    public void applyRSLSync() {
-        blinkRSL.applyTo(LEDBuffer);
-    }
+    // public void applyRSLSync() {
+    //     blinkRSL.applyTo(LEDBuffer);
+    // }
 }
