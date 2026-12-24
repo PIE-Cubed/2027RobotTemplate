@@ -31,10 +31,15 @@ import org.wpilib.networktables.StructArrayPublisher;
 import org.wpilib.system.Timer;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.tunable.Tunable;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.LinearAcceleration;
 import org.wpilib.tunable.Selectable;
 import frc.robot.util.AllianceUtil;
 
 import com.studica.frc.Navx;
+import com.studica.frc.Navx.Acceleration3d;
+import com.studica.frc.Navx.AngularVelocity3d;
+import com.studica.frc.Navx.Message;
 
 import static org.wpilib.units.Units.Degrees;
 import static org.wpilib.units.Units.DegreesPerSecond;
@@ -42,6 +47,7 @@ import static org.wpilib.units.Units.MetersPerSecondPerSecond;
 import static org.wpilib.units.Units.Radians;
 import static org.wpilib.units.Units.RadiansPerSecond;
 
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 import org.photonvision.EstimatedRobotPose;
@@ -154,18 +160,11 @@ public class Drive {
         // }
 
         navx = new Navx(NAVX_CAN_ID);
-        navx.enable9DYaw(false);
-        navx.enableOptionalMessages(
-            true, 
-            false, 
-            true, 
-            false, 
-            false, 
-            false, 
-            true, 
-            false, 
-            false, 
-            false
+        navx.use9AxisYaw(false);
+        navx.enableMessages(
+            Message.YAW,
+            Message.ANGULAR_VELOCITY,
+            Message.LINEAR_ACCELERATION
         );
 
         // ahrs.zeroYaw();
@@ -480,11 +479,15 @@ public class Drive {
     }
 
     public static double getGyroYawRadians() {
-        return navx.getYaw().in(Radians);
+        return navx.getYaw().get().in(Radians);
     }
 
     public static double getGyroYawDegrees() {
-        return navx.getYaw().in(Degrees);
+        return navx.getYaw().get().in(Degrees);
+    }
+
+    public static Rotation2d getGyroYawRotation2d() {
+        return navx.getRotation2d().get();
     }
 
     /**
@@ -564,14 +567,26 @@ public class Drive {
      * @return The robot yaw rate, measured in degrees per second.
      */
     public double getYawRateDegrees() {
-        return navx.getAngularVel()[2].in(DegreesPerSecond);
+        return navx.getAngularVelocity().orElse(
+            new AngularVelocity3d(
+                AngularVelocity.ofBaseUnits(0, DegreesPerSecond), 
+                AngularVelocity.ofBaseUnits(0, DegreesPerSecond), 
+                AngularVelocity.ofBaseUnits(0, DegreesPerSecond)
+            )
+        ).z().in(DegreesPerSecond);
     }
 
     /**
      * @return The robot yaw rate, measured in radians per second.
      */
     public static double getYawRateRadians() {
-        return navx.getAngularVel()[2].in(RadiansPerSecond);
+        return navx.getAngularVelocity().orElse(
+            new AngularVelocity3d(
+                AngularVelocity.ofBaseUnits(0, RadiansPerSecond), 
+                AngularVelocity.ofBaseUnits(0, RadiansPerSecond), 
+                AngularVelocity.ofBaseUnits(0, RadiansPerSecond)
+            )
+        ).z().in(RadiansPerSecond);
     }
 
     /**
@@ -674,7 +689,7 @@ public class Drive {
                 swerveChassisVelocities.vx, 
                 swerveChassisVelocities.vy
             ).rotateBy(getPose().getRotation()),
-            Rotation2d.fromRadians(navx.getAngularVel()[2].in(RadiansPerSecond))
+            Rotation2d.fromRadians(getYawRateRadians())
         );
 
         Telemetry.log("CurrentRobotVelocity", velocityMeters);
@@ -687,8 +702,22 @@ public class Drive {
      */
     public static Translation2d getFieldAcceleration() {
         Translation2d accelMPSPerSecond = new Translation2d(
-                navx.getLinearAccel()[0].in(MetersPerSecondPerSecond), 
-                navx.getLinearAccel()[1].in(MetersPerSecondPerSecond)
+                navx.getLinearAcceleration().orElse(
+                    new Acceleration3d(
+                        LinearAcceleration.ofBaseUnits(0, MetersPerSecondPerSecond), 
+                        LinearAcceleration.ofBaseUnits(0, MetersPerSecondPerSecond), 
+                        LinearAcceleration.ofBaseUnits(0, MetersPerSecondPerSecond)
+                    )
+                ).x().abs(MetersPerSecondPerSecond), 
+
+                navx.getLinearAcceleration().orElse(
+                    new Acceleration3d(
+                        LinearAcceleration.ofBaseUnits(0, MetersPerSecondPerSecond), 
+                        LinearAcceleration.ofBaseUnits(0, MetersPerSecondPerSecond), 
+                        LinearAcceleration.ofBaseUnits(0, MetersPerSecondPerSecond)
+                    )
+                ).y().abs(MetersPerSecondPerSecond)
+                
         ).rotateBy(getPose().getRotation());
 
         Telemetry.log("CurrentRobotAccel", accelMPSPerSecond);
