@@ -404,7 +404,7 @@ public class Drive {
             otfPath = new PathPlannerPath(
                 waypoints,
                 constraints,
-                new IdealStartingState(startVelocity.getNorm(), startVelocity.getAngle()), // bezier curve start
+                new IdealStartingState(startVelocity.getNorm(), startVelocity.getAngle().get()), // bezier curve start
                 new GoalEndState(0, targetPoses[targetPoses.length - 1].getRotation()) // bezier curve end
             );
 
