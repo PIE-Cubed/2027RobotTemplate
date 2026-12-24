@@ -22,7 +22,7 @@ import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.kinematics.SwerveModulePosition;
-import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
 import org.wpilib.math.util.UnitConversions;
@@ -33,7 +33,6 @@ import org.wpilib.telemetry.Telemetry;
 import org.wpilib.tunable.Tunable;
 import org.wpilib.tunable.Selectable;
 import frc.robot.util.AllianceUtil;
-import frc.robot.util.Logger;
 
 import com.studica.frc.Navx;
 
@@ -48,9 +47,6 @@ import java.util.List;
 import org.photonvision.EstimatedRobotPose;
 
 public class Drive {
-    private final StructArrayPublisher<SwerveModuleState> publisher = NetworkTableInstance.getDefault().getTable("logs")
-    .getStructArrayTopic("Drive/CurrentSwerveModuleStates", SwerveModuleState.struct).publish();
-
     public static final double SWERVE_DIST_FROM_CENTER = UnitConversions.feetToMeters(27.0 / 24.0);
     public static final Translation2d centerLocation = new Translation2d(0, 0);
     public static final Translation2d frontLeftLocation = new Translation2d(
@@ -259,20 +255,12 @@ public class Drive {
          *  Positive for left (strafePower)
          *  Positive for counter clockwise (rotatePower)
          */
-        SwerveModuleState[] swerveModuleStates = swerveDriveKinematics.toSwerveModuleStates(
-            fieldDrive
-                ? ChassisVelocities.fromFieldRelativeSpeeds(
-                    forwardPowerFwdPos,
-                    strafePowerLeftPos,
-                    rotatePowerCcwPos,
-                    new Rotation2d(getGyroYawRadians())
-                )
-                : new ChassisVelocities(forwardPowerFwdPos, strafePowerLeftPos, rotatePowerCcwPos)
-        );
+        ChassisVelocities chassisVelocity = new ChassisVelocities(forwardPowerFwdPos, strafePowerLeftPos, rotatePowerCcwPos);
+        SwerveModuleVelocity[] swerveModuleVelocities = swerveDriveKinematics.toSwerveModuleVelocities(chassisVelocity);
 
-        SwerveDriveKinematics.desaturateWheelSpeeds(swerveModuleStates, MAX_WHEEL_POWER);
+        SwerveDriveKinematics.desaturateWheelVelocities(swerveModuleVelocities, MAX_WHEEL_POWER);
 
-        setModuleStates(swerveModuleStates, true);
+        setModuleStates(swerveModuleVelocities, true);
     }
 
     /**
@@ -285,12 +273,13 @@ public class Drive {
      * @param centerOfRotation The offset for the center of rotation (in meters)
      */
     public void teleopDrive(
-        double forwardPower,
-        double strafePower,
-        double rotatePower,
+        double forwardPowerFwdPos,
+        double strafePowerLeftPos,
+        double rotatePowerCcwPos,
         boolean fieldDrive,
         Translation2d centerOfRotation
     ) {
+        // TODO implement centerOfRotation for 2027 WPILib
         /*
          * FieldRelativeSpeeds:
          *  Positive for away from alliance wall
@@ -305,22 +294,15 @@ public class Drive {
 
         // System.out.println("fwd" + forwardPower + " ---- strf" + strafePower*-1 + " ---- rot:" + rotatePower);
 
-        SwerveModuleState[] swerveModuleStates = swerveDriveKinematics.toSwerveModuleStates(
-            fieldDrive
-                ? ChassisVelocities.fromFieldRelativeSpeeds(
-                    forwardPower,
-                    strafePower,
-                    rotatePower,
-                    new Rotation2d(getFieldRotationRadians())
-                )
-                : new ChassisVelocities(forwardPower, strafePower, rotatePower),
-            centerOfRotation
-        );
+        ChassisVelocities chassisVelocity = new ChassisVelocities(forwardPowerFwdPos, strafePowerLeftPos, rotatePowerCcwPos);
+        if (fieldDrive == true) {
+            chassisVelocity = chassisVelocity.toFieldRelative(getPose().getRotation());
+        }
 
-        SwerveDriveKinematics.desaturateWheelSpeeds(swerveModuleStates, MAX_WHEEL_POWER);
+        SwerveModuleVelocity[] swerveModuleVelocities = swerveDriveKinematics.toSwerveModuleVelocities(chassisVelocity);
+        SwerveDriveKinematics.desaturateWheelVelocities(swerveModuleVelocities, MAX_WHEEL_POWER);
 
-        // The SwerveModuleStates array index used must match the order from the SwerveDriveKinematics instantiation
-        setModuleStates(swerveModuleStates, true);
+        setModuleStates(swerveModuleVelocities, true);
     }
 
     /**
@@ -350,27 +332,29 @@ public class Drive {
          *  Positive for left, in meters per second (strafeMPS)
          *  Positive for counter clockwise rotation in degrees per second (rotateDPS)
          */
-        ChassisVelocities robotSpeeds = new ChassisVelocities(
+
+        Rotation2d fieldRotation;
+
+        if (isRedAlliance) {
+            fieldRotation = getPose().getRotation().rotateBy(Rotation2d.k180deg);
+        } else {
+            fieldRotation = getPose().getRotation();
+        }
+
+        ChassisVelocities chassisVelocity = new ChassisVelocities(
             forwardMPS / SwerveModule.MAX_DRIVE_VEL_MPS,
             strafeMPS / SwerveModule.MAX_DRIVE_VEL_MPS,
             rotateDPS / SwerveModule.MAX_ROTATE_VEL_DPS
         );
 
-        Rotation2d fieldRotation;
-
-        if (isRedAlliance) {
-            fieldRotation = getPose().getRotation().rotateBy(Rotation2d.fromDegrees(180));
-        } else {
-            fieldRotation = getPose().getRotation();
+        if (fieldDrive == true) {
+            chassisVelocity = chassisVelocity.toFieldRelative(fieldRotation);
         }
 
-        SwerveModuleState[] swerveModuleStates = swerveDriveKinematics.toSwerveModuleStates(
-            fieldDrive ? ChassisVelocities.fromFieldRelativeSpeeds(robotSpeeds, fieldRotation) : robotSpeeds
-        );
+        SwerveModuleVelocity[] swerveModuleVelocities = swerveDriveKinematics.toSwerveModuleVelocities(chassisVelocity);
+        SwerveDriveKinematics.desaturateWheelVelocities(swerveModuleVelocities, MAX_WHEEL_POWER);
 
-        SwerveDriveKinematics.desaturateWheelSpeeds(swerveModuleStates, MAX_WHEEL_POWER);
-
-        setModuleStates(swerveModuleStates, true);
+        setModuleStates(swerveModuleVelocities, true);
     }
 
     /**
@@ -484,9 +468,9 @@ public class Drive {
     }
 
     public void printSwerveState() {
-        publisher.set(new SwerveModuleState[] {
-            frontLeft.getModuleState(), frontRight.getModuleState(), 
-            backLeft.getModuleState(), backRight.getModuleState()
+        Telemetry.log("drive/SwerveModuleVelocities", new SwerveModuleVelocity[] {
+            frontLeft.getModuleVelocity(), frontRight.getModuleVelocity(), 
+            backLeft.getModuleVelocity(), backRight.getModuleVelocity()
         });
 
         // Logger.logStruct(
@@ -558,10 +542,10 @@ public class Drive {
      * Crosses the wheels and makes the robot impossible to move.
      */
     public void lockWheels() {
-        frontLeft.setDesiredState(new SwerveModuleState(0, new Rotation2d(Math.PI / 4)), false);
-        frontRight.setDesiredState(new SwerveModuleState(0, new Rotation2d(-Math.PI / 4)), false);
-        backLeft.setDesiredState(new SwerveModuleState(0, new Rotation2d(-Math.PI / 4)), false);
-        backRight.setDesiredState(new SwerveModuleState(0, new Rotation2d(Math.PI / 4)), false);
+        frontLeft.setDesiredState(new SwerveModuleVelocity(0, new Rotation2d(Math.PI / 4)), false);
+        frontRight.setDesiredState(new SwerveModuleVelocity(0, new Rotation2d(-Math.PI / 4)), false);
+        backLeft.setDesiredState(new SwerveModuleVelocity(0, new Rotation2d(-Math.PI / 4)), false);
+        backRight.setDesiredState(new SwerveModuleVelocity(0, new Rotation2d(Math.PI / 4)), false);
     }
 
     /**
@@ -569,7 +553,7 @@ public class Drive {
      * @param moduleStates Input module states
      * @param optimize Whether to optimize the state or use absolute positions
      */
-    public void setModuleStates(SwerveModuleState[] moduleStates, boolean optimize) {
+    public void setModuleStates(SwerveModuleVelocity[] moduleStates, boolean optimize) {
         frontLeft.setDesiredState(moduleStates[0], optimize);
         frontRight.setDesiredState(moduleStates[1], optimize);
         backLeft.setDesiredState(moduleStates[2], optimize);
@@ -679,10 +663,10 @@ public class Drive {
      */
     public static Transform2d getFieldVelocity() {
         ChassisVelocities swerveChassisVelocities = swerveDriveKinematics.toChassisVelocities(
-            frontLeft.getModuleState(),
-            frontRight.getModuleState(),
-            backLeft.getModuleState(),
-            backRight.getModuleState()
+            frontLeft.getModuleVelocity(),
+            frontRight.getModuleVelocity(),
+            backLeft.getModuleVelocity(),
+            backRight.getModuleVelocity()
         );
 
         Transform2d velocityMeters = new Transform2d(
@@ -693,7 +677,7 @@ public class Drive {
             Rotation2d.fromRadians(navx.getAngularVel()[2].in(RadiansPerSecond))
         );
 
-        Logger.logStruct("currRobotSpeed", velocityMeters);
+        Telemetry.log("CurrentRobotVelocity", velocityMeters);
 
         return velocityMeters;
     }
@@ -707,7 +691,7 @@ public class Drive {
                 navx.getLinearAccel()[1].in(MetersPerSecondPerSecond)
         ).rotateBy(getPose().getRotation());
 
-        Logger.logStruct("currRobotAccel", accelMPSPerSecond);
+        Telemetry.log("CurrentRobotAccel", accelMPSPerSecond);
 
         return accelMPSPerSecond;
     }
@@ -722,13 +706,13 @@ public class Drive {
         Telemetry.log("currents/br drive current",  backRight.getInputCurrents()[0]);
         Telemetry.log("currents/br rotate current",  backRight.getInputCurrents()[1]);
 
-        Robot.totalCurrent += SmartDashboard.getNumber("currents/fl drive current",  frontLeft.getInputCurrents()[0]);
-        Robot.totalCurrent += SmartDashboard.getNumber("currents/fl rotate current",  frontLeft.getInputCurrents()[1]);
-        Robot.totalCurrent += SmartDashboard.getNumber("currents/fr drive current",  frontRight.getInputCurrents()[0]);
-        Robot.totalCurrent += SmartDashboard.getNumber("currents/fr rotate current",  frontRight.getInputCurrents()[1]);
-        Robot.totalCurrent += SmartDashboard.getNumber("currents/bl drive current",  backLeft.getInputCurrents()[0]);
-        Robot.totalCurrent += SmartDashboard.getNumber("currents/bl rotate current",  backLeft.getInputCurrents()[1]);
-        Robot.totalCurrent += SmartDashboard.getNumber("currents/br drive current",  backRight.getInputCurrents()[0]);
-        Robot.totalCurrent += SmartDashboard.getNumber("currents/br rotate current",  backRight.getInputCurrents()[1]);
+        Robot.totalCurrent += frontLeft.getInputCurrents()[0];
+        Robot.totalCurrent += frontLeft.getInputCurrents()[1];
+        Robot.totalCurrent += frontRight.getInputCurrents()[0];
+        Robot.totalCurrent += frontRight.getInputCurrents()[1];
+        Robot.totalCurrent += backLeft.getInputCurrents()[0];
+        Robot.totalCurrent += backLeft.getInputCurrents()[1];
+        Robot.totalCurrent += backRight.getInputCurrents()[0];
+        Robot.totalCurrent += backRight.getInputCurrents()[1];
     }
 }
