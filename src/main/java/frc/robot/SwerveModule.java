@@ -24,7 +24,7 @@ import org.wpilib.math.util.MathUtil;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
-import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.util.UnitConversions;
 
@@ -154,7 +154,7 @@ public class SwerveModule {
         );
     }
 
-    public void setDesiredState(SwerveModuleState swerveModuleState, boolean optimize) {
+    public void setDesiredState(SwerveModuleVelocity swerveModuleState, boolean optimize) {
         // Optimizes the wheel movements
         /* When you optimize the swerve module state you minimize the wheel rotation.
          * For instance instead of rotating 180 degrees and driving forward you can
@@ -200,8 +200,8 @@ public class SwerveModule {
         );
     }
 
-    public SwerveModuleState getModuleState() {
-        return new SwerveModuleState(
+    public SwerveModuleVelocity getModuleState() {
+        return new SwerveModuleVelocity(
             driveEncoder.getVelocity(),
             Rotation2d.fromDegrees(absoluteEncoder.getPosition())
         );
