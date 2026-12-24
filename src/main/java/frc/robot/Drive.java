@@ -13,6 +13,7 @@ import com.pathplanner.lib.trajectory.PathPlannerTrajectoryState;
 import org.wpilib.math.linalg.Matrix;
 import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.math.linalg.Vector;
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
 import org.wpilib.math.geometry.Pose2d;
@@ -136,6 +137,7 @@ public class Drive {
     // private AHRS ahrs;
     private static Navx navx;
     private final int NAVX_CAN_ID = 3;
+    private final CANPort NAVX_CAN_PORT = CANPort.CAN_S0;
 
     public Drive() {
         // try {
@@ -154,7 +156,7 @@ public class Drive {
         //     System.out.print(".");
         // }
 
-        navx = new Navx(NAVX_CAN_ID);
+        navx = new Navx(NAVX_CAN_ID, NAVX_CAN_PORT);
         navx.use9AxisYaw(false);
         navx.enableMessages(
             Message.YAW,
@@ -172,10 +174,10 @@ public class Drive {
             backRightLocation
         );
 
-        frontLeft = new SwerveModule(14, 15, true);
-        frontRight = new SwerveModule(16, 17, false);
-        backLeft = new SwerveModule(12, 13, true);
-        backRight = new SwerveModule(10, 11, false);
+        frontLeft = new SwerveModule(CANPort.CAN_S0, 14, CANPort.CAN_S0, 15, true);
+        frontRight = new SwerveModule(CANPort.CAN_S0, 16, CANPort.CAN_S0, 17, false);
+        backLeft = new SwerveModule(CANPort.CAN_S0, 12, CANPort.CAN_S0, 13, true);
+        backRight = new SwerveModule(CANPort.CAN_S0, 10, CANPort.CAN_S0, 11, false);
 
         rotatePID = new PIDController(ROTATE_P, ROTATE_I, ROTATE_D);
         rotatePID.enableContinuousInput(-180, 180);
@@ -347,7 +349,7 @@ public class Drive {
         }
 
         SwerveModuleVelocity[] swerveModuleVelocities = swerveDriveKinematics.toSwerveModuleVelocities(chassisVelocity);
-        
+
         swerveModuleVelocities = SwerveDriveKinematics.desaturateWheelVelocities(swerveModuleVelocities, MAX_WHEEL_POWER);
 
         setModuleStates(swerveModuleVelocities, true);

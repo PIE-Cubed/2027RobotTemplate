@@ -7,20 +7,22 @@ package frc.robot;
 import com.pathplanner.lib.config.ModuleConfig;
 import com.revrobotics.PersistMode;
 import com.revrobotics.REVLibError;
-import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
-import com.revrobotics.spark.SparkAbsoluteEncoder;
 import com.revrobotics.spark.SparkBase;
 import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
-import com.revrobotics.spark.config.AbsoluteEncoderConfig;
 import com.revrobotics.spark.config.EncoderConfig;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+
+import frc.robot.util.ConvertedAbsoluteEncoder;
+import frc.robot.util.ConvertedRelativeEncoder;
+
 import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import org.wpilib.math.util.MathUtil;
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
@@ -41,11 +43,11 @@ public class SwerveModule {
     private final int ROTATE_MOTOR_CURRENT_LIMIT = 25;
 
     // QuadratureEncoder creation
-    private RelativeEncoder driveEncoder;
+    private ConvertedRelativeEncoder driveEncoder;
     private EncoderConfig driveEncoderConfig;
 
-    private SparkAbsoluteEncoder absoluteEncoder;
-    private AbsoluteEncoderConfig absoluteEncoderConfig;
+    private ConvertedAbsoluteEncoder absoluteEncoder;
+    private EncoderConfig absoluteEncoderConfig;
 
     private PIDController rotatePIDController;
 
@@ -89,9 +91,9 @@ public class SwerveModule {
      * @param rotateID The CAN ID of the rotate motor for the swerve module.
      * @param invertDriveMotor Whether the drive motor should be inverted or not.
      */
-    public SwerveModule(int driveID, int rotateID, boolean invertDriveMotor) {
+    public SwerveModule(CANPort drivePort, int driveID, CANPort rotatePort, int rotateID, boolean invertDriveMotor) {
         // Drive motor init and config
-        driveMotor = new SparkFlex(driveID, MotorType.kBrushless);
+        driveMotor = new SparkFlex(drivePort, driveID, MotorType.kBrushless);
         driveMotorConfig = new SparkFlexConfig();
         driveMotorConfig
             .smartCurrentLimit(DRIVE_MOTOR_CURRENT_LIMIT)
@@ -99,28 +101,29 @@ public class SwerveModule {
             .inverted(invertDriveMotor);
 
         // Rotate motor init and config
-        rotateMotor = new SparkMax(rotateID, MotorType.kBrushless);
+        rotateMotor = new SparkMax(rotatePort, rotateID, MotorType.kBrushless);
         rotateMotorConfig = new SparkMaxConfig();
         rotateMotorConfig
             .smartCurrentLimit(ROTATE_MOTOR_CURRENT_LIMIT)
             .idleMode(IdleMode.kBrake);
 
         // Drive encoder configuration/setup
-        driveEncoder = driveMotor.getEncoder();
+        driveEncoder = new ConvertedRelativeEncoder(driveMotor.getEncoder());
+        driveEncoder.withPositionConversionFactor(DRIVE_POS_CONVERSION_FACTOR)
+                    .withVelocityConversionFactor(DRIVE_VEL_CONVERSION_FACTOR);
         driveEncoder.setPosition(0.0);
 
         driveEncoderConfig = new EncoderConfig();
         driveEncoderConfig
-            .positionConversionFactor(UnitConversions.feetToMeters(DRIVE_POS_CONVERSION_FACTOR))
-            .velocityConversionFactor(UnitConversions.feetToMeters(DRIVE_VEL_CONVERSION_FACTOR)); // DRIVE_VEL_CONVERSION_FACTOR
+            .inverted(false);
         driveMotorConfig.apply(driveEncoderConfig); // Apply the encoder configuration to the SparkMax configuration
 
         // Rotate encoder configuration/setup
-        absoluteEncoder = rotateMotor.getAbsoluteEncoder();
+        absoluteEncoder = new ConvertedAbsoluteEncoder(rotateMotor.getAbsoluteEncoder());
+        absoluteEncoder.withPositionConversionFactor(ROTATE_ENCODER_CONVERSION);
 
-        absoluteEncoderConfig = new AbsoluteEncoderConfig();
+        absoluteEncoderConfig = new EncoderConfig();
         absoluteEncoderConfig
-            .positionConversionFactor(ROTATE_ENCODER_CONVERSION)
             .inverted(true);
         rotateMotorConfig.apply(absoluteEncoderConfig); // Apply the encoder configuration to the SparkMax configuration
 
@@ -178,16 +181,16 @@ public class SwerveModule {
             targetAngleDegrees
         );
 
-        driveMotor.set(Math.clamp(swerveModuleState.velocity, -1.0, 1.0));
-        rotateMotor.set(Math.clamp(rotatePower, -1.0, 1.0));
+        driveMotor.setThrottle(Math.clamp(swerveModuleState.velocity, -1.0, 1.0));
+        rotateMotor.setThrottle(Math.clamp(rotatePower, -1.0, 1.0));
     }
 
     public void setDriveMotorPower(double power) {
-        driveMotor.set(Math.clamp(power, -1, 1));
+        driveMotor.setThrottle(Math.clamp(power, -1, 1));
     }
 
     public void setRotateMotorPower(double power) {
-        rotateMotor.set(Math.clamp(power, -1, 1));
+        rotateMotor.setThrottle(Math.clamp(power, -1, 1));
     }
 
     /**
@@ -251,6 +254,6 @@ public class SwerveModule {
     }
 
     private double getInputCurrent(SparkBase motor) {
-        return motor.getOutputCurrent() * Math.abs(motor.getAppliedOutput());
+        return motor.getOutputCurrent().get() * Math.abs(motor.getAppliedOutput().get());
     }
 }
