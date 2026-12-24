@@ -5,22 +5,10 @@
 package frc.robot;
 
 import org.wpilib.driverstation.MatchState;
-import org.wpilib.driverstation.RobotState;
-import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchType;
-import org.wpilib.driverstation.DriverStationErrors;
-import org.wpilib.driverstation.DriverStation;
 import org.wpilib.framework.TimedRobot;
-import org.wpilib.system.Timer;
-import org.wpilib.driverstation.MatchState;
-import org.wpilib.driverstation.RobotState;
-import org.wpilib.driverstation.Alliance;
-import org.wpilib.driverstation.MatchType;
-import org.wpilib.driverstation.DriverStationErrors;
-import org.wpilib.driverstation.MatchType;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.telemetry.Telemetry;
-import org.wpilib.tunable.Tunable;
 import org.wpilib.tunable.Selectable;
 import frc.robot.util.AllianceUtil;
 import frc.robot.util.Elastic;
@@ -77,8 +65,6 @@ public class Robot extends TimedRobot {
     private Odometry odometry;
     private Auto auto;
     private LED led;
-
-    private Timer dsConnectTimer = new Timer();
 
     /**
      * This function is run when the robot is first started up and should be used for any
