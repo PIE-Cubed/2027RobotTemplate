@@ -10,8 +10,9 @@ import choreo.trajectory.SwerveSample;
 import choreo.trajectory.Trajectory;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.system.Timer;
+import org.wpilib.telemetry.Telemetry;
+
 import frc.robot.util.AllianceUtil;
-import frc.robot.util.Logger;
 
 import java.util.List;
 import java.util.Optional;
@@ -87,7 +88,7 @@ public class Auto {
                 if (sample.get().t == trajectory.get().getFinalSample(AllianceUtil.isRedAlliance()).get().t) {
                     return Robot.DONE;
                 }
-                Logger.logStruct("choreoSample", sample.get());
+                Telemetry.log("choreoSample", sample.get());
             }
         } else { // there isn't a trajectory
             System.err.println("ERROR 404: Trajectory not found");

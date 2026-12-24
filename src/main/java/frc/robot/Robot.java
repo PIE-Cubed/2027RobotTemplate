@@ -12,7 +12,6 @@ import org.wpilib.telemetry.Telemetry;
 import org.wpilib.tunable.Selectable;
 import frc.robot.util.AllianceUtil;
 import frc.robot.util.Elastic;
-import frc.robot.util.Logger;
 import frc.robot.util.Elastic.Notification;
 import frc.robot.util.Elastic.NotificationLevel;
 
@@ -129,25 +128,25 @@ public class Robot extends TimedRobot {
 
         if (odometry.getCamera1Pose() != null) {
             drive.addVisionMeasurement(odometry.getCamera1Pose(), Odometry.CAMERA1_STD_DEVS);
-            Logger.logStruct("Camera1Pose", odometry.getCamera1Pose().estimatedPose);
+            Telemetry.log("Camera1Pose", odometry.getCamera1Pose().estimatedPose);
         }
 
         if (odometry.getCamera2Pose() != null) {
             drive.addVisionMeasurement(odometry.getCamera2Pose(), Odometry.CAMERA2_STD_DEVS);
-            Logger.logStruct("Camera2Pose", odometry.getCamera2Pose().estimatedPose);
+            Telemetry.log("Camera2Pose", odometry.getCamera2Pose().estimatedPose);
         }
 
         if (odometry.getCamera3Pose() != null) {
             drive.addVisionMeasurement(odometry.getCamera3Pose(), Odometry.CAMERA3_STD_DEVS);
-            Logger.logStruct("Camera3Pose", odometry.getCamera3Pose().estimatedPose);
+            Telemetry.log("Camera3Pose", odometry.getCamera3Pose().estimatedPose);
         }
 
         if (odometry.getCamera4Pose() != null) {
             drive.addVisionMeasurement(odometry.getCamera4Pose(), Odometry.CAMERA4_STD_DEVS);
-            Logger.logStruct("Camera4Pose", odometry.getCamera4Pose().estimatedPose);
+            Telemetry.log("Camera4Pose", odometry.getCamera4Pose().estimatedPose);
         }
 
-        Logger.logStruct("CurrentPose2d", Drive.getPose());
+        Telemetry.log("CurrentPose2d", Drive.getPose());
 
         field2d.setRobotPose(Drive.getPose());
         Telemetry.log("Field", field2d);
