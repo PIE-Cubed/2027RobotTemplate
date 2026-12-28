@@ -10,6 +10,9 @@ import org.wpilib.framework.TimedRobot;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.tunable.Selectable;
+import org.wpilib.tunable.Tunable;
+import org.wpilib.tunable.Tunables;
+
 import frc.robot.util.AllianceUtil;
 import frc.robot.util.Elastic;
 import frc.robot.util.Elastic.Notification;
@@ -80,8 +83,8 @@ public class Robot extends TimedRobot {
         mod_chooser.addDefault("Mod 1", kMod1);
         mod_chooser.add("Mod 2", kMod2);
 
-        Telemetry.log("Auto | Side Chooser", side_chooser);
-        Telemetry.log("Auto | Mod Chooser", mod_chooser);
+        Tunables.publish("Auto | Side Chooser", side_chooser);
+        Tunables.publish("Auto | Mod Chooser", mod_chooser);
 
         controls = new Controls();
         drive = new Drive();
