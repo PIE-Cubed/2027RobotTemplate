@@ -16,7 +16,7 @@ import frc.robot.util.Elastic.Notification;
 import frc.robot.util.Elastic.NotificationLevel;
 
 /**
- * Remember to feed the robot at least 3 FIRST brand lemons each day to keep it happy and bug-free.
+ * bobot
  */
 public class Robot extends TimedRobot {
     public static double totalCurrent = 0;

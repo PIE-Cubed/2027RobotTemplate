@@ -292,8 +292,10 @@ public class Drive {
 
         ChassisVelocities chassisVelocity = new ChassisVelocities(forwardPowerFwdPos, strafePowerLeftPos, rotatePowerCcwPos);
         if (fieldDrive == true) {
-            chassisVelocity = chassisVelocity.toFieldRelative(getPose().getRotation());
+            chassisVelocity = chassisVelocity.toRobotRelative(getPose().getRotation());
         }
+
+        Telemetry.log("pose/currentPoseRotationDegrees", getPose().getRotation().getDegrees());
 
         SwerveModuleVelocity[] swerveModuleVelocities = swerveDriveKinematics.toSwerveModuleVelocities(chassisVelocity);
 
@@ -345,7 +347,7 @@ public class Drive {
         );
 
         if (fieldDrive == true) {
-            chassisVelocity = chassisVelocity.toFieldRelative(fieldRotation);
+            chassisVelocity = chassisVelocity.toRobotRelative(fieldRotation);
         }
 
         SwerveModuleVelocity[] swerveModuleVelocities = swerveDriveKinematics.toSwerveModuleVelocities(chassisVelocity);
@@ -478,6 +480,7 @@ public class Drive {
     }
 
     public double getGyroYawRadians() {
+        Telemetry.log("pose/rawGyroYawDegrees", navx.getYaw().get().in(Degrees));
         return navx.getYaw().get().in(Radians);
     }
 
