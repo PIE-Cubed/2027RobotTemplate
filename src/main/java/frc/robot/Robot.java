@@ -85,9 +85,9 @@ public class Robot extends TimedRobot {
 
         controls = new Controls();
         drive = new Drive();
-        odometry = new Odometry(drive);
-        auto = new Auto(drive);
-        led = new LED();
+        // odometry = new Odometry(drive);
+        // auto = new Auto(drive);
+        // led = new LED();
 
         // Elastic.selectTab("Setup");
         Elastic.sendNotification(
@@ -111,35 +111,35 @@ public class Robot extends TimedRobot {
      */
     @Override
     public void robotPeriodic() {
-        led.applyTeamColors();
-        led.periodic();
+        // led.applyTeamColors();
+        // led.periodic();
 
         // Telemetry.log("Voltage", pdh.getVoltage());
 
         // Odometry and Pose
-        odometry.updateVisionEstimators();
+        // odometry.updateVisionEstimators();
 
         drive.updatePoseEstimator();
 
-        if (odometry.getCamera1Pose() != null) {
-            drive.addVisionMeasurement(odometry.getCamera1Pose(), Odometry.CAMERA1_STD_DEVS);
-            Telemetry.log("Camera1Pose", odometry.getCamera1Pose().estimatedPose);
-        }
+        // if (odometry.getCamera1Pose() != null) {
+        //     drive.addVisionMeasurement(odometry.getCamera1Pose(), Odometry.CAMERA1_STD_DEVS);
+        //     Telemetry.log("Camera1Pose", odometry.getCamera1Pose().estimatedPose);
+        // }
 
-        if (odometry.getCamera2Pose() != null) {
-            drive.addVisionMeasurement(odometry.getCamera2Pose(), Odometry.CAMERA2_STD_DEVS);
-            Telemetry.log("Camera2Pose", odometry.getCamera2Pose().estimatedPose);
-        }
+        // if (odometry.getCamera2Pose() != null) {
+        //     drive.addVisionMeasurement(odometry.getCamera2Pose(), Odometry.CAMERA2_STD_DEVS);
+        //     Telemetry.log("Camera2Pose", odometry.getCamera2Pose().estimatedPose);
+        // }
 
-        if (odometry.getCamera3Pose() != null) {
-            drive.addVisionMeasurement(odometry.getCamera3Pose(), Odometry.CAMERA3_STD_DEVS);
-            Telemetry.log("Camera3Pose", odometry.getCamera3Pose().estimatedPose);
-        }
+        // if (odometry.getCamera3Pose() != null) {
+        //     drive.addVisionMeasurement(odometry.getCamera3Pose(), Odometry.CAMERA3_STD_DEVS);
+        //     Telemetry.log("Camera3Pose", odometry.getCamera3Pose().estimatedPose);
+        // }
 
-        if (odometry.getCamera4Pose() != null) {
-            drive.addVisionMeasurement(odometry.getCamera4Pose(), Odometry.CAMERA4_STD_DEVS);
-            Telemetry.log("Camera4Pose", odometry.getCamera4Pose().estimatedPose);
-        }
+        // if (odometry.getCamera4Pose() != null) {
+        //     drive.addVisionMeasurement(odometry.getCamera4Pose(), Odometry.CAMERA4_STD_DEVS);
+        //     Telemetry.log("Camera4Pose", odometry.getCamera4Pose().estimatedPose);
+        // }
 
         Telemetry.log("CurrentPose2d", drive.getPose());
 
