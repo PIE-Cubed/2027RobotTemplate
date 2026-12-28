@@ -83,11 +83,6 @@ public class Robot extends TimedRobot {
         Telemetry.log("Auto | Side Chooser", side_chooser);
         Telemetry.log("Auto | Mod Chooser", mod_chooser);
 
-        // Telemetry.log("TargetLeftHoodAngleDegrees", 0);
-        // Telemetry.log("TargetLeftWheelRPM", 0);
-        // Telemetry.log("TargetRightHoodAngleDegrees", 0);
-        // Telemetry.log("TargetRightWheelRPM", 0);
-
         controls = new Controls();
         drive = new Drive();
         odometry = new Odometry(drive);
