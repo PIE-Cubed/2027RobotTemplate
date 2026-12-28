@@ -114,8 +114,8 @@ public class SwerveModule {
         driveEncoder.setPosition(0.0);
 
         driveEncoderConfig = new EncoderConfig();
-        driveEncoderConfig
-            .inverted(false);
+        // driveEncoderConfig
+        //     .inverted(false);
         driveMotorConfig.apply(driveEncoderConfig); // Apply the encoder configuration to the SparkMax configuration
 
         // Rotate encoder configuration/setup
@@ -123,8 +123,8 @@ public class SwerveModule {
         absoluteEncoder.withPositionConversionFactor(ROTATE_ENCODER_CONVERSION);
 
         absoluteEncoderConfig = new EncoderConfig();
-        absoluteEncoderConfig
-            .inverted(true);
+        // absoluteEncoderConfig
+        //     .inverted(true);
         rotateMotorConfig.apply(absoluteEncoderConfig); // Apply the encoder configuration to the SparkMax configuration
 
         // Rotate PID controller configuration/setup
