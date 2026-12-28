@@ -70,10 +70,10 @@ public class Drive {
 
     public static SwerveDriveKinematics swerveDriveKinematics;
 
-    private static SwerveModule frontLeft;
-    private static SwerveModule frontRight;
-    private static SwerveModule backLeft;
-    private static SwerveModule backRight;
+    private SwerveModule frontLeft;
+    private SwerveModule frontRight;
+    private SwerveModule backLeft;
+    private SwerveModule backRight;
 
     // on-the-fly drive variables
     private final double ROBOT_MASS_KG = 37; // robot mass in kilograms (for pathPlanner)
@@ -131,11 +131,11 @@ public class Drive {
     private final Vector<N3> ENCODER_STD_DEV = VecBuilder.fill(0.03, 0.03, 0.025);
     private final Vector<N3> BUMP_STD_DEV = VecBuilder.fill(0.05, 0.05, 0.045);
 
-    private static SwerveDrivePoseEstimator aprilTagsEstimator;
+    private SwerveDrivePoseEstimator aprilTagsEstimator;
 
 
     // private AHRS ahrs;
-    private static Navx navx;
+    private Navx navx;
     private final int NAVX_CAN_ID = 3;
     private final CANPort NAVX_CAN_PORT = CANPort.CAN_S0;
 
@@ -477,15 +477,15 @@ public class Drive {
         // );
     }
 
-    public static double getGyroYawRadians() {
+    public double getGyroYawRadians() {
         return navx.getYaw().get().in(Radians);
     }
 
-    public static double getGyroYawDegrees() {
+    public double getGyroYawDegrees() {
         return navx.getYaw().get().in(Degrees);
     }
 
-    public static Rotation2d getGyroYawRotation2d() {
+    public Rotation2d getGyroYawRotation2d() {
         return navx.getRotation2d().get();
     }
 
@@ -578,7 +578,7 @@ public class Drive {
     /**
      * @return The robot yaw rate, measured in radians per second.
      */
-    public static double getYawRateRadians() {
+    public double getYawRateRadians() {
         return navx.getAngularVelocity().orElse(
             new AngularVelocity3d(
                 AngularVelocity.ofBaseUnits(0, RadiansPerSecond), 
@@ -668,14 +668,14 @@ public class Drive {
      *
      * @return The estimated Pose. (in meters)
      */
-    public static Pose2d getPose() {
+    public Pose2d getPose() {
         return aprilTagsEstimator.getEstimatedPosition();
     }
 
     /**
      * Returns the current field-relative velocity of the robot (meters/S, degrees/S) as a Transform2d.
      */
-    public static Transform2d getFieldVelocity() {
+    public Transform2d getFieldVelocity() {
         ChassisVelocities swerveChassisVelocities = swerveDriveKinematics.toChassisVelocities(
             frontLeft.getModuleVelocity(),
             frontRight.getModuleVelocity(),
@@ -699,7 +699,7 @@ public class Drive {
     /**
      * Returns the current field-relative acceleration of the robot (meters/S^2, degrees/S^2) as a Transform2d.
      */
-    public static Translation2d getFieldAcceleration() {
+    public Translation2d getFieldAcceleration() {
         Translation2d accelMPSPerSecond = new Translation2d(
                 navx.getLinearAcceleration().orElse(
                     new Acceleration3d(

@@ -146,9 +146,9 @@ public class Robot extends TimedRobot {
             Telemetry.log("Camera4Pose", odometry.getCamera4Pose().estimatedPose);
         }
 
-        Telemetry.log("CurrentPose2d", Drive.getPose());
+        Telemetry.log("CurrentPose2d", drive.getPose());
 
-        field2d.setRobotPose(Drive.getPose());
+        field2d.setRobotPose(drive.getPose());
         Telemetry.log("Field", field2d);
 
         // // Match Time and Hub State
